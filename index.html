@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>客製桌曆產生器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fontlink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=Noto+Sans+TC:wght@300;400;700&family=LXGW+WenKai+TC:wght@400;700&family=Huninn&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#161718);--panel:light-dark(#fff,#202224);--ink:light-dark(#18191b,#ececea);--mute:light-dark(#6b6d70,#a3a5a8);--line:light-dark(#e2e2df,#33363a);--pri:#c8323c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="pgcss">
+.pg{--p:#c8323c;--top:3.8cqw;container-type:inline-size;aspect-ratio:210/297;background:#fff;color:#1b1b1d;position:relative;overflow:hidden}
+.pg .in{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(var(--top) + 3cqw) 6cqw 4cqw;gap:2.4cqw}
+.pg .in>*{flex-shrink:0}
+.pg.a5{aspect-ratio:148/210}.pg.a6{aspect-ratio:105/148}
+.pg .ph{flex:0 0 36%;background:color-mix(in srgb,var(--p) 10%,#fff) center/cover no-repeat;border-radius:1cqw;display:grid;place-items:center;touch-action:none}
+.pg .ph b{font-size:30cqw;font-weight:900;color:color-mix(in srgb,var(--p) 22%,#fff);line-height:1}
+.pg .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:3cqw}
+.pg .mo{font-size:15cqw;line-height:.85;font-weight:700;color:var(--p)}
+.pg .mo small{font-size:5cqw;margin-left:.6cqw;color:#1b1b1d}
+.pg .ye{text-align:right;line-height:1.25;white-space:nowrap}
+.pg .ye span{display:block;font-size:4.6cqw;font-weight:700}
+.pg .ye i{display:block;font-style:normal;font-size:3.6cqw;color:#77787b}
+.pg .ji{font-size:4.4cqw;letter-spacing:1.2cqw;color:var(--p);margin-top:1.4cqw;white-space:nowrap}
+.pg .in>.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:1 1 0;min-height:0;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);border-top:.35cqw solid #1b1b1d}
+.pg .wk{font-size:2.8cqw;text-align:center;padding:1cqw 0;color:#555;border-bottom:.2cqw solid #ddd}
+.pg .wk.we{color:var(--p)}
+.pg .c{padding:.6cqw .3cqw;text-align:center;border-bottom:.2cqw solid #eee;display:flex;flex-direction:column;align-items:center;gap:.2cqw;overflow:hidden}
+.pg .c b{font-size:4.2cqw;line-height:1.05;font-weight:600}
+.pg .c.r b{color:var(--p)}
+.pg .c em{font-style:normal;font-size:1.85cqw;line-height:1.2;white-space:nowrap;color:#7a7b7e}
+.pg .c i{font-style:normal;display:flex;gap:.6cqw;justify-content:center}
+.pg .c em.h{color:var(--p);font-weight:700}
+.pg .c em.t{color:#2f6f5e}
+.pg .ft{font-size:2.6cqw;color:#77787b;text-align:right;min-height:3cqw}
+.pg.cv .in{padding:calc(var(--top) + 6cqw) 7cqw 7cqw;gap:5cqw}
+.pg.cv .ph{flex:1 1 0}
+.pg.cv .ct{font-size:9cqw;font-weight:700;line-height:1.1;color:var(--p)}
+.pg.cv .cy{font-size:4.2cqw;color:#444;margin-top:1.5cqw}
+.pg.cv .ft{text-align:left;font-size:3.4cqw;color:#444}
+</style>
+
+</head>
+<body>
+<style>
+header{background:var(--pri);color:#fff;padding:22px 20px 20px}
+header div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+header h1{margin:0;font:700 clamp(28px,5vw,44px)/1.05 "Noto Serif TC",serif}
+header p{margin:6px 0 0;opacity:.9}
+#yearBig{font:700 clamp(20px,3vw,28px)/1.2 "Noto Serif TC",serif;text-align:right}
+main{max-width:1240px;margin:auto;padding:20px 16px 60px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#view{order:-1}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:17px;display:flex;gap:8px;align-items:baseline}
+.card h2 span{color:var(--pri);font-weight:700}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg button,.chip{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:transparent;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.seg button small{display:block;font-size:12px;opacity:.75}
+input[type=text],input[type=number],select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;width:100%}
+.yr{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.yr button{height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;font-size:20px;cursor:pointer}
+.yr input{text-align:center;font-weight:700}
+.ff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ff button{min-height:64px;text-align:left;padding:8px 12px}
+.ff b{display:block;font-size:20px;font-weight:600}
+.ji{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ji label{font-size:13px;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--pri);height:32px}
+input[type=color]{width:56px;height:44px;border:1px solid var(--line);border-radius:8px;padding:2px;background:transparent}
+.tog{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--pri)}
+.big{width:100%;min-height:48px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-weight:700;cursor:pointer;margin-top:8px}
+.big.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#hol{list-style:none;margin:0;padding:0;font-size:14px;columns:2;column-gap:16px}
+#hol li{break-inside:avoid;padding:2px 0}
+#hol b{color:var(--pri);font-weight:600}
+#view{position:sticky;top:12px}
+@media(max-width:860px){#view{position:static}}
+#slots{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+#slots .chip{flex:none;scroll-snap-align:start;min-width:52px}
+#stage{display:grid;place-items:center;background:light-dark(#e6e6e3,#0f1011);border-radius:12px;padding:20px;margin-top:8px}
+#stage .pg{width:min(100%,460px);box-shadow:0 10px 30px rgb(0 0 0/.18)}
+#stage .ph[style*=url]{cursor:grab}
+#thumbs{display:flex;gap:10px;overflow-x:auto;padding:12px 2px;scroll-snap-type:x mandatory}
+#thumbs button{flex:none;width:96px;padding:0;border:2px solid transparent;border-radius:4px;background:none;cursor:pointer;scroll-snap-align:start}
+#thumbs button[aria-current=true]{border-color:var(--pri)}
+#thumbs .pg{width:100%;pointer-events:none}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  header,main{display:none!important}
+  #print{display:block}
+  #print .pg{width:var(--pw);height:var(--ph);aspect-ratio:auto;break-after:page}
+}
+</style>
+<header><div>
+  <div><h1>客製桌曆產生器</h1><p>選年份、放照片、印出來。國定假日、補假、節氣、初一十五自動標好。</p></div>
+  <div id="yearBig"></div>
+</div></header>
+
+<main>
+<section id="ctl">
+  <div class="card">
+    <h2><span>01</span>年份</h2>
+    <div class="yr">
+      <button id="yDown" aria-label="前一年">−</button>
+      <input id="year" type="number" min="1912" max="2100" value="2027" aria-label="西元年">
+      <button id="yUp" aria-label="下一年">＋</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label style="font-size:14px;color:var(--mute)">輸入民國年</label>
+      <input id="roc" type="number" min="1" max="189" style="width:110px" aria-label="民國年">
+    </div>
+    <div class="seg row" id="yfmt" style="margin-top:10px">
+      <button data-v="both">民國＋西元</button><button data-v="roc">只用民國</button><button data-v="ad">只用西元</button>
+    </div>
+    <p class="note" id="yNote"></p>
+  </div>
+
+  <div class="card">
+    <h2><span>02</span>紙張尺寸</h2>
+    <div class="seg row" id="paper">
+      <button data-v="a4">A4<small>210 × 297 mm</small></button>
+      <button data-v="a5">A5<small>148 × 210 mm</small></button>
+      <button data-v="a6">A6<small>105 × 148 mm</small></button>
+    </div>
+    <p class="note">直式版面。</p>
+  </div>
+
+  <div class="card">
+    <h2><span>03</span>字體款式</h2>
+    <div class="seg ff" id="font"></div>
+  </div>
+
+  <div class="card">
+    <h2><span>04</span>主色</h2>
+    <div class="row"><input id="color" type="color" value="#c8323c" aria-label="主色"><button class="chip" id="cReset">還原預設</button></div>
+    <p class="note">用於月份、週末、假日與吉祥語。</p>
+  </div>
+
+  <div class="card">
+    <h2><span>05</span>十二張圖片</h2>
+    <label class="big" style="display:grid;place-items:center">一次選取 12 張照片<input id="files" type="file" accept="image/*" multiple hidden></label>
+    <label class="big alt" style="display:grid;place-items:center">封面照片（未選則用 1 月）<input id="coverFile" type="file" accept="image/*" hidden></label>
+    <p class="note">依檔名排序放入 1–12 月（01、02…）。長邊縮至 2400 px。照片只留在這個分頁，重新整理後需再上傳。</p>
+    <div style="margin-top:12px">
+      <label for="fx" style="font-size:14px">水平焦點 <output id="fxo">50%</output></label>
+      <input id="fx" type="range" min="0" max="100" value="50">
+      <label for="fy" style="font-size:14px">垂直焦點 <output id="fyo">50%</output></label>
+      <input id="fy" type="range" min="0" max="100" value="50">
+      <button class="chip" id="fc">置中</button>
+      <p class="note">調整的是右側預覽中選取的那一頁；也可以直接拖曳預覽裡的照片。照片只在有超出的方向才會移動。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span>06</span>每月四字吉祥語</h2>
+    <div class="ji" id="ji"></div>
+    <p class="note">每月最多四字，可留空。</p>
+  </div>
+
+  <div class="card">
+    <h2><span>07</span>署名與封面</h2>
+    <label for="sig" style="font-size:14px">署名（最多 40 字）</label>
+    <input id="sig" type="text" maxlength="40" placeholder="例如：王家敬贈">
+    <label class="tog"><input id="sigCover" type="checkbox" checked>署名也放在封面</label>
+    <label for="ctitle" style="font-size:14px">封面標題（最多 20 字）</label>
+    <input id="ctitle" type="text" maxlength="20" placeholder="留空則顯示年份">
+    <label class="tog"><input id="bind" type="checkbox" checked>保留上方裝訂邊</label>
+    <p class="note">裝訂邊：A4 8 mm、A5 6 mm、A6 5 mm。</p>
+  </div>
+
+  <div class="card">
+    <h2><span>08</span>本年國定假日</h2>
+    <ul id="hol"></ul>
+    <p class="note" id="holNote"></p>
+  </div>
+
+  <div class="card">
+    <h2><span>09</span>完成與列印</h2>
+    <button class="big" id="printBtn">列印或存成 PDF</button>
+    <button class="big alt" id="dlBtn" hidden>下載列印檔（HTML）</button>
+    <p class="note" id="printNote">建議設定：邊界「無」、勾選背景圖形、縮放 100%、紙張與上方尺寸相同、直向、關閉頁首頁尾。</p>
+  </div>
+</section>
+
+<section id="view">
+  <div id="slots" role="tablist" aria-label="選擇頁面"></div>
+  <div id="stage"></div>
+  <div id="thumbs"></div>
+</section>
+</main>
+<div id="print"></div>
+<script>
+// 天文與曆法計算（Meeus《Astronomical Algorithms》），時區 UTC+8
+const R = Math.PI / 180;
+const sin = x => Math.sin(x * R);
+const norm = x => ((x % 360) + 360) % 360;
+
+function deltaT(y) { // 秒
+  let t;
+  if (y < 1920) { t = y - 1900; return -2.79 + 1.494119 * t - 0.0598939 * t * t + 0.0061966 * t ** 3 - 0.000197 * t ** 4; }
+  if (y < 1941) { t = y - 1920; return 21.20 + 0.84493 * t - 0.0761 * t * t + 0.0020936 * t ** 3; }
+  if (y < 1961) { t = y - 1950; return 29.07 + 0.407 * t - t * t / 233 + t ** 3 / 2547; }
+  if (y < 1986) { t = y - 1975; return 45.45 + 1.067 * t - t * t / 260 - t ** 3 / 718; }
+  if (y < 2005) { t = y - 2000; return 63.86 + 0.3345 * t - 0.060374 * t * t + 0.0017275 * t ** 3 + 0.000651814 * t ** 4 + 0.00002373599 * t ** 5; }
+  if (y < 2050) { t = y - 2000; return 62.92 + 0.32217 * t + 0.005589 * t * t; }
+  const u = (y - 1820) / 100; return -20 + 32 * u * u - 0.5628 * (2150 - y);
+}
+const ttToUt = jde => jde - deltaT(2000 + (jde - 2451545) / 365.25) / 86400;
+
+// 太陽視黃經
+function sunLon(jde) {
+  const T = (jde - 2451545) / 36525;
+  const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+  const M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * sin(M) + (0.019993 - 0.000101 * T) * sin(2 * M) + 0.000289 * sin(3 * M);
+  const om = 125.04 - 1934.136 * T;
+  return norm(L0 + C - 0.00569 - 0.00478 * sin(om));
+}
+// 太陽到達黃經 target 的時刻（UT 儒略日），guess 為附近的 JDE
+function sunAt(target, guess) {
+  let j = guess;
+  for (let i = 0; i < 8; i++) {
+    let d = target - sunLon(j); d = ((d + 540) % 360) - 180;
+    j += d * 365.2422 / 360;
+  }
+  return ttToUt(j);
+}
+// 第 k 次朔（k=0 為 2000-01-06）
+function newMoon(k) {
+  const T = k / 1236.85;
+  let J = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T - 0.00000015 * T ** 3 + 0.00000000073 * T ** 4;
+  const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+  const M = 2.5534 + 29.1053567 * k - 0.0000014 * T * T - 0.00000011 * T ** 3;
+  const Mp = 201.5643 + 385.81693528 * k + 0.0107582 * T * T + 0.00001238 * T ** 3 - 0.000000058 * T ** 4;
+  const F = 160.7108 + 390.67050284 * k - 0.0016118 * T * T - 0.00000227 * T ** 3 + 0.000000011 * T ** 4;
+  const O = 124.7746 - 1.56375588 * k + 0.0020672 * T * T + 0.00000215 * T ** 3;
+  J += -0.4072 * sin(Mp) + 0.17241 * E * sin(M) + 0.01608 * sin(2 * Mp) + 0.01039 * sin(2 * F)
+    + 0.00739 * E * sin(Mp - M) - 0.00514 * E * sin(Mp + M) + 0.00208 * E * E * sin(2 * M)
+    - 0.00111 * sin(Mp - 2 * F) - 0.00057 * sin(Mp + 2 * F) + 0.00056 * E * sin(2 * Mp + M)
+    - 0.00042 * sin(3 * Mp) + 0.00042 * E * sin(M + 2 * F) + 0.00038 * E * sin(M - 2 * F)
+    - 0.00024 * E * sin(2 * Mp - M) - 0.00017 * sin(O) - 0.00007 * sin(Mp + 2 * M)
+    + 0.00004 * sin(2 * Mp - 2 * F) + 0.00004 * sin(3 * M) + 0.00003 * sin(Mp + M - 2 * F)
+    + 0.00003 * sin(2 * Mp + 2 * F) - 0.00003 * sin(Mp + M + 2 * F) + 0.00003 * sin(Mp - M + 2 * F)
+    - 0.00002 * sin(Mp - M - 2 * F) - 0.00002 * sin(3 * Mp + M) + 0.00002 * sin(4 * Mp);
+  const A = [[299.77, 0.107408, 0.000325], [251.88, 0.016321, 0.000165], [251.83, 26.651886, 0.000164],
+    [349.42, 36.412478, 0.000126], [84.66, 18.206239, 0.00011], [141.74, 53.303771, 0.000062],
+    [207.14, 2.453732, 0.00006], [154.84, 7.30686, 0.000056], [34.52, 27.261239, 0.000047],
+    [207.19, 0.121824, 0.000042], [291.34, 1.844379, 0.00004], [161.72, 24.198154, 0.000037],
+    [239.56, 25.513099, 0.000035], [331.55, 3.592518, 0.000023]];
+  A.forEach(([a, b, c], i) => { J += c * sin(a + b * k - (i === 0 ? 0.009173 * T * T : 0)); });
+  return ttToUt(J);
+}
+// UT 儒略日 → UTC+8 的日序（整數 JDN）
+const dayN = jd => Math.floor(jd + 8 / 24 + 0.5);
+const jdn = (y, m, d) => { // 公曆 → JDN
+  const a = Math.floor((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+  return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+};
+
+const TERMS = ['小寒', '大寒', '立春', '雨水', '驚蟄', '春分', '清明', '穀雨', '立夏', '小滿', '芒種', '夏至',
+  '小暑', '大暑', '立秋', '處暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至'];
+// 某年 24 節氣：回傳 [{name, n(JDN), lon}]
+function solarTerms(y) {
+  const out = [];
+  for (let i = 0; i < 24; i++) {
+    const lon = (285 + 15 * i) % 360;
+    const guess = jdn(y, 1, 6) - 0.5 + i * 15.2184;
+    out.push({ name: TERMS[i], n: dayN(sunAt(lon, guess)), lon });
+  }
+  return out;
+}
+const solsticeDay = y => dayN(sunAt(270, jdn(y, 12, 21) - 0.5));
+const principalDays = (a, b) => { // [a,b] 之間的中氣日
+  const r = [];
+  for (let y = Math.floor((a - 1721425) / 365.2425) - 1; y <= Math.floor((b - 1721425) / 365.2425) + 1; y++)
+    for (let i = 1; i < 24; i += 2) { const t = solarTerms(y)[i]; if (t.n >= a && t.n <= b) r.push(t.n); }
+  return r;
+};
+// 農曆：回傳 Map(JDN → {m, d, leap})，涵蓋公曆 y 年全年
+function lunarYear(y) {
+  const map = new Map();
+  for (const s of [y - 1, y]) {
+    const w1 = solsticeDay(s), w2 = solsticeDay(s + 1);
+    let k = Math.floor((w1 - 2451551) / 29.530588861) - 1;
+    const nm = [];
+    while (true) { const n = dayN(newMoon(k)); if (n > w2 + 31) break; nm.push(n); k++; }
+    const i1 = nm.findLastIndex(n => n <= w1), i2 = nm.findLastIndex(n => n <= w2);
+    const months = nm.slice(i1, i2 + 1); // 含下一個十一月起點作為結尾
+    let leapIdx = -1;
+    if (months.length - 1 === 13) {
+      const pd = principalDays(months[0], months[months.length - 1]);
+      for (let i = 1; i < 13; i++) if (!pd.some(n => n >= months[i] && n < months[i + 1])) { leapIdx = i; break; }
+    }
+    let num = 11;
+    for (let i = 0; i < months.length - 1; i++) {
+      let leap = false;
+      if (i > 0) { if (i === leapIdx) leap = true; else num = num % 12 + 1; }
+      for (let n = months[i]; n < months[i + 1]; n++) map.set(n, { m: num, d: n - months[i] + 1, leap });
+    }
+  }
+  return map;
+}
+
+// 國定假日（依 2025 年修正後《紀念日及節日實施條例》與補假要點推算）
+// 回傳 Map(JDN → 名稱陣列)
+function holidays(y) {
+  const H = new Map(), wd = n => (n + 1) % 7; // 0=日
+  const add = (n, name) => { if (!H.has(n)) H.set(n, []); H.get(n).push(name); };
+  const base = [];
+  const fixed = [[1, 1, '元旦'], [2, 28, '和平紀念日'], [5, 1, '勞動節'], [9, 28, '教師節'], [10, 10, '國慶日'], [10, 25, '光復節'], [12, 25, '行憲紀念日']];
+  fixed.forEach(([m, d, t]) => base.push([jdn(y, m, d), t]));
+  // 兒童節與清明
+  const qm = solarTerms(y)[6].n, kid = jdn(y, 4, 4);
+  base.push([qm, '清明節']);
+  if (kid === qm) base.push([wd(kid) === 4 ? kid + 1 : kid - 1, '兒童節']); else base.push([kid, '兒童節']);
+  // 農曆節日
+  const L = lunarYear(y);
+  let cny = null;
+  for (const [n, v] of L) {
+    if (n < jdn(y, 1, 1) || n > jdn(y, 12, 31)) continue;
+    if (!v.leap && v.m === 1 && v.d === 1) cny = n;
+    if (!v.leap && v.m === 5 && v.d === 5) base.push([n, '端午節']);
+    if (!v.leap && v.m === 8 && v.d === 15) base.push([n, '中秋節']);
+  }
+  const spring = cny ? [[cny - 2, '小年夜'], [cny - 1, '除夕'], [cny, '春節'], [cny + 1, '春節'], [cny + 2, '春節']] : [];
+  spring.concat(base).forEach(([n, t]) => add(n, t));
+  const off = n => H.has(n) || wd(n) === 0 || wd(n) === 6;
+  // 春節期間逢週末：於假期後補假
+  let cur = cny ? cny + 2 : 0;
+  spring.filter(([n]) => wd(n) === 0 || wd(n) === 6).forEach(() => { do cur++; while (off(cur)); add(cur, '補假'); });
+  // 其他紀念日及節日：週六→前一個上班日，週日→次一個上班日（含次年元旦）
+  const others = base.concat([[jdn(y + 1, 1, 1), '元旦']]).sort((a, b) => a[0] - b[0]);
+  others.forEach(([n]) => {
+    const w = wd(n);
+    if (w === 6) { let c = n; do c--; while (off(c)); add(c, '補假'); }
+    else if (w === 0) { let c = n; do c++; while (off(c)); add(c, '補假'); }
+  });
+  for (const n of [...H.keys()]) if (n < jdn(y, 1, 1) || n > jdn(y, 12, 31)) H.delete(n);
+  return H;
+}
+
+</script><script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const FONTS = [
+  { k: 'serif', n: '經典明朝', f: '"Noto Serif TC",serif' },
+  { k: 'sans', n: '現代極簡', f: '"Noto Sans TC",sans-serif' },
+  { k: 'hand', n: '溫潤手寫', f: '"LXGW WenKai TC",serif' },
+  { k: 'round', n: '圓潤可愛', f: '"Huninn","Noto Sans TC",sans-serif' }];
+const PAPER = { a4: [210, 297, 8], a5: [148, 210, 6], a6: [105, 148, 5] };
+const DEF = { year: 2027, yfmt: 'both', paper: 'a4', font: 'serif', color: '#c8323c', ji: Array(12).fill(''), sig: '', sigCover: true, ctitle: '', bind: true };
+let S = { ...DEF };
+try { const s = JSON.parse(localStorage.getItem('deskcal-v1')); if (s) S = { ...DEF, ...s }; } catch (e) {}
+const save = () => { try { localStorage.setItem('deskcal-v1', JSON.stringify(S)); } catch (e) {} };
+const imgs = Array.from({ length: 13 }, () => ({ url: '', blob: null, w: 0, h: 0, x: 50, y: 50 }));
+let slot = 1;
+
+// ---- 曆法資料 ----
+let cache = {};
+function yearData(y) {
+  if (cache.y === y) return cache;
+  const T = new Map(); solarTerms(y).forEach(t => T.set(t.n, t.name));
+  cache = { y, L: lunarYear(y), T, H: holidays(y) };
+  return cache;
+}
+const roc = y => y - 1911;
+function yearText(y) {
+  if (S.yfmt === 'roc') return { main: `民國${roc(y)}年`, sub: '' };
+  if (S.yfmt === 'ad') return { main: `${y}`, sub: '' };
+  return { main: `民國${roc(y)}年`, sub: `${y}` };
+}
+const LD = { 1: '初一', 15: '十五' };
+
+function phStyle(i) {
+  const im = imgs[i].url ? imgs[i] : (i === 0 && imgs[1].url ? imgs[1] : null);
+  return im ? ` style="background-image:url(${im.url});background-position:${im.x}% ${im.y}%"` : '';
+}
+function pageVars() {
+  const [w, , top] = PAPER[S.paper];
+  const f = FONTS.find(f => f.k === S.font) || FONTS[0];
+  return `--p:${S.color};--top:${S.bind ? (top / w * 100).toFixed(2) : 0}cqw;font-family:${f.f}`;
+}
+function monthPage(m) {
+  const y = S.year, { L, T, H } = yearData(y), first = jdn(y, m, 1);
+  const days = jdn(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1) - first, lead = (first + 1) % 7;
+  let cells = '日一二三四五六'.split('').map((d, i) => `<div class="wk${i % 6 ? '' : ' we'}">${d}</div>`).join('');
+  cells += '<div></div>'.repeat(lead);
+  for (let d = 1; d <= days; d++) {
+    const n = first + d - 1, wd = (n + 1) % 7;
+    const hol = [...new Set(H.get(n) || [])], lab = hol.map(h => [h, 'h']);
+    const term = T.get(n), lu = L.get(n);
+    if (term && !hol.some(h => h.startsWith(term))) lab.push([term, 't']);
+    if (lu && LD[lu.d] && !(lu.d === 1 && hol.includes('春節')) && !(lu.d === 15 && hol.includes('中秋節'))) lab.push([LD[lu.d], '']);
+    const red = hol.length || wd === 0 || wd === 6;
+    cells += `<div class="c${red ? ' r' : ''}"><b>${d}</b>${lab.length ? `<i>${lab.slice(0, 2).map(([t, c]) => `<em class="${c}">${t}</em>`).join('')}</i>` : ''}</div>`;
+  }
+  const yt = yearText(y);
+  return `<div class="pg ${S.paper}" style="${pageVars()}"><div class="in">
+    <div class="ph" data-i="${m}"${phStyle(m)}>${imgs[m].url ? '' : `<b>${m}</b>`}</div>
+    <div class="hd"><div><div class="mo">${m}<small>月</small></div>${S.ji[m - 1] ? `<div class="ji">${esc(S.ji[m - 1])}</div>` : ''}</div>
+    <div class="ye"><span>${yt.main}</span>${yt.sub ? `<i>${yt.sub}</i>` : ''}</div></div>
+    <div class="gr">${cells}</div>
+    <div class="ft">${esc(S.sig)}</div></div></div>`;
+}
+function coverPage() {
+  const yt = yearText(S.year), has = imgs[0].url || imgs[1].url;
+  const title = S.ctitle || (S.yfmt === 'ad' ? `${S.year} 桌曆` : `民國${roc(S.year)}年 桌曆`);
+  return `<div class="pg cv ${S.paper}" style="${pageVars()}"><div class="in">
+    <div class="ph" data-i="0"${phStyle(0)}>${has ? '' : `<b>${S.yfmt === 'roc' ? roc(S.year) : S.year}</b>`}</div>
+    <div><div class="ct">${esc(title)}</div><div class="cy">${S.ctitle || S.yfmt === 'both' ? esc([yt.main, yt.sub].filter(Boolean).join(' · ')) : ''}</div></div>
+    <div class="ft">${S.sigCover ? esc(S.sig) : ''}</div></div></div>`;
+}
+const page = i => i === 0 ? coverPage() : monthPage(i);
+
+// ---- 介面 ----
+const WK = '日一二三四五六';
+function fmtN(n) { const d = new Date((n - 2440588) * 864e5); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${WK[d.getUTCDay()]}）`; }
+function renderSide() {
+  const y = S.year;
+  $('year').value = y; $('roc').value = roc(y);
+  $('yearBig').textContent = `民國 ${roc(y)} 年 · 西元 ${y} 年`;
+  $('yNote').textContent = `西元 ${y} 年 ＝ 民國 ${roc(y)} 年。可輸入 1912–2100 年。`;
+  const { H } = yearData(y);
+  const list = [...H].sort((a, b) => a[0] - b[0]).map(([n, t]) => `<li>${fmtN(n)} <b>${[...new Set(t)].join('、')}</b></li>`);
+  $('hol').innerHTML = list.join('');
+  $('holNote').textContent = y === 2027 ? '已與行政院人事行政總處 116 年辦公日曆表比對一致。不含原住民族歲時祭儀。'
+    : y < 2025 ? '以 2025 年修正後的現行規定推算；當年實際放假規則不同（當時有補班，也還沒有小年夜、教師節等新增假日）。'
+    : '以現行《紀念日及節日實施條例》推算，正式放假仍以人事總處公告為準。不含原住民族歲時祭儀。';
+  document.querySelectorAll('#yfmt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.yfmt));
+  document.querySelectorAll('#paper button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.paper));
+  document.querySelectorAll('#font button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.font));
+  $('color').value = S.color; $('sig').value = S.sig; $('sigCover').checked = S.sigCover; $('ctitle').value = S.ctitle; $('bind').checked = S.bind;
+  document.documentElement.style.setProperty('--pri', S.color);
+}
+function renderSlots() {
+  $('slots').innerHTML = Array.from({ length: 13 }, (_, i) => `<button class="chip" role="tab" data-i="${i}" aria-pressed="${i === slot}">${i ? i + '月' : '封面'}</button>`).join('');
+  const im = imgs[slot]; $('fx').value = im.x; $('fy').value = im.y; $('fxo').textContent = im.x + '%'; $('fyo').textContent = im.y + '%';
+}
+function renderStage() { $('stage').innerHTML = page(slot); }
+function renderThumbs() {
+  $('thumbs').innerHTML = Array.from({ length: 13 }, (_, i) => `<button data-i="${i}" aria-current="${i === slot}" aria-label="${i ? i + '月' : '封面'}">${page(i)}</button>`).join('');
+}
+let raf = 0;
+function render(side = true) {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => { if (side) renderSide(); renderSlots(); renderStage(); renderThumbs(); save(); });
+}
+function select(i) { slot = i; render(false); document.querySelector(`#thumbs [data-i="${i}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+
+// 控制項
+$('font').innerHTML = FONTS.map(f => `<button data-v="${f.k}" style="font-family:${f.f}"><b>${S.year}</b>${f.n}</button>`).join('');
+$('ji').innerHTML = Array.from({ length: 12 }, (_, i) => `<div><label for="ji${i}">${i + 1} 月</label><input id="ji${i}" data-i="${i}" type="text" maxlength="4"></div>`).join('');
+S.ji.forEach((v, i) => { $('ji' + i).value = v; });
+const setYear = y => { y = Math.round(+y); if (y >= 1912 && y <= 2100 && y !== S.year) { S.year = y; render(); document.querySelectorAll('#font b').forEach(b => b.textContent = y); } };
+$('year').addEventListener('change', e => setYear(e.target.value));
+$('roc').addEventListener('change', e => setYear(+e.target.value + 1911));
+$('yDown').onclick = () => setYear(S.year - 1);
+$('yUp').onclick = () => setYear(S.year + 1);
+for (const id of ['yfmt', 'paper', 'font']) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S[{ yfmt: 'yfmt', paper: 'paper', font: 'font' }[id]] = b.dataset.v; render(); } });
+$('color').addEventListener('input', e => { S.color = e.target.value; render(); });
+$('cReset').onclick = () => { S.color = DEF.color; render(); };
+$('ji').addEventListener('input', e => { if (e.target.dataset.i) { S.ji[+e.target.dataset.i] = e.target.value.slice(0, 4); render(false); } });
+$('sig').addEventListener('input', e => { S.sig = e.target.value; render(false); });
+$('ctitle').addEventListener('input', e => { S.ctitle = e.target.value; render(false); });
+$('sigCover').addEventListener('change', e => { S.sigCover = e.target.checked; render(false); });
+$('bind').addEventListener('change', e => { S.bind = e.target.checked; render(false); });
+$('slots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(+b.dataset.i); });
+$('thumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(+b.dataset.i); });
+
+// 照片
+function loadImg(file) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      c.toBlob(b => res({ blob: b, url: URL.createObjectURL(b), w: c.width, h: c.height }), 'image/jpeg', 0.9);
+    };
+    im.onerror = rej; im.src = u;
+  });
+}
+async function putImg(i, file) {
+  const r = await loadImg(file); if (imgs[i].url) URL.revokeObjectURL(imgs[i].url);
+  Object.assign(imgs[i], r, { x: 50, y: 50 });
+}
+$('files').addEventListener('change', async e => {
+  const fs = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).slice(0, 12);
+  for (let i = 0; i < fs.length; i++) { try { await putImg(i + 1, fs[i]); } catch (err) {} }
+  e.target.value = ''; render(false);
+});
+$('coverFile').addEventListener('change', async e => { if (e.target.files[0]) { try { await putImg(0, e.target.files[0]); } catch (err) {} slot = 0; render(false); } e.target.value = ''; });
+const curImg = () => imgs[slot].url ? imgs[slot] : (slot === 0 ? imgs[1] : imgs[slot]);
+const setFocus = (x, y) => { const im = curImg(); im.x = Math.max(0, Math.min(100, Math.round(x))); im.y = Math.max(0, Math.min(100, Math.round(y))); render(false); };
+$('fx').addEventListener('input', e => setFocus(+e.target.value, curImg().y));
+$('fy').addEventListener('input', e => setFocus(curImg().x, +e.target.value));
+$('fc').onclick = () => setFocus(50, 50);
+let drag = null;
+$('stage').addEventListener('pointerdown', e => {
+  const ph = e.target.closest('.ph'), im = curImg(); if (!ph || !im.url) return;
+  const r = ph.getBoundingClientRect(), k = Math.max(r.width / im.w, r.height / im.h);
+  drag = { sx: e.clientX, sy: e.clientY, x: im.x, y: im.y, ow: im.w * k - r.width, oh: im.h * k - r.height };
+  ph.setPointerCapture(e.pointerId); e.preventDefault();
+});
+$('stage').addEventListener('pointermove', e => {
+  if (!drag) return; const im = curImg();
+  const x = drag.ow > 1 ? drag.x - (e.clientX - drag.sx) / drag.ow * 100 : im.x;
+  const y = drag.oh > 1 ? drag.y - (e.clientY - drag.sy) / drag.oh * 100 : im.y;
+  im.x = Math.max(0, Math.min(100, Math.round(x))); im.y = Math.max(0, Math.min(100, Math.round(y)));
+  const ph = $('stage').querySelector('.ph'); ph.style.backgroundPosition = `${im.x}% ${im.y}%`;
+  $('fx').value = im.x; $('fy').value = im.y; $('fxo').textContent = im.x + '%'; $('fyo').textContent = im.y + '%';
+});
+const endDrag = () => { if (drag) { drag = null; render(false); } };
+$('stage').addEventListener('pointerup', endDrag); $('stage').addEventListener('pointercancel', endDrag);
+
+// 列印
+function pagesHTML() { return Array.from({ length: 13 }, (_, i) => page(i)).join(''); }
+function pageSizeCSS() { const [w, h] = PAPER[S.paper]; return `@page{size:${w}mm ${h}mm;margin:0}:root{--pw:${w}mm;--ph:${h}mm}`; }
+$('printBtn').onclick = () => {
+  let st = $('pagesize'); if (!st) { st = document.createElement('style'); st.id = 'pagesize'; document.head.append(st); }
+  st.textContent = pageSizeCSS(); $('print').innerHTML = pagesHTML();
+  try { window.print(); } catch (e) {}
+  $('printNote').textContent = '建議設定：邊界「無」、勾選背景圖形、縮放 100%、紙張與上方尺寸相同、直向、關閉頁首頁尾。';
+};
+const toData = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+async function buildFile() {
+  let html = pagesHTML();
+  for (const im of imgs) if (im.url) html = html.split(im.url).join(await toData(im.blob));
+  return `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>${esc(yearText(S.year).main)} 桌曆</title>
+<link rel="stylesheet" href="${$('fontlink').href}"><style>${$('pgcss').textContent}
+${pageSizeCSS()}body{margin:0;background:#8a8a8a}.pg{width:var(--pw);height:var(--ph);aspect-ratio:auto;margin:10mm auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{body{background:#fff}.pg{margin:0;break-after:page}}</style></head><body>${html}
+<script>window.onload=()=>setTimeout(()=>print(),1200)<\/script></body></html>`;
+}
+(async () => {
+  try {
+    const dl = await window.claude?.use?.('downloads'); if (!dl) return;
+    $('dlBtn').hidden = false;
+    $('dlBtn').onclick = async () => {
+      const b = $('dlBtn'); b.textContent = '產生中…';
+      try { await dl.save({ filename: `桌曆-${S.year}-${S.paper.toUpperCase()}.html`, data: new Blob([await buildFile()], { type: 'text/html' }) }); b.textContent = '下載列印檔（HTML）'; }
+      catch (e) { b.textContent = '下載未完成，再試一次'; }
+    };
+  } catch (e) {}
+})();
+
+render();
+}
+</script></body></html>
